@@ -39,6 +39,31 @@ class StudentManager:
             )
 
 manager = StudentManager()
-s1 = Student(1, "Dev", 20, [80, 85, 90], "CSE")
-manager.add_student(s1)
-manager.view_students()
+def add_studentui():
+    studentid=input("Enter the Studentid")
+    name=input("Enter the Name of student")
+    age=int(input("Enter Age:"))
+    course=input("Enter the name of the course")
+    marks=input("Enter the marks seperated by spaces")
+    marks_list=list(map(int,marks.split()))
+    student=Student(studentid,name,age,marks_list,course)
+    manager.add_student(student)
+
+def show_menu():
+    print("/n------Student Management System------")
+    print("1. Add Student")
+    print("2. View Student")
+    print("3. Exit")
+
+while True:
+    show_menu()
+    choice=input("Enter the choice")
+
+    if choice=="1":
+        add_studentui()
+    elif choice=="2":
+        manager.view_students()
+    elif choice=="3":
+        print("Goodbye")
+    else:
+        print("Enter a valid choice")
