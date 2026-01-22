@@ -1,3 +1,5 @@
+import json
+DATA_FILE="student.json"
 class Student:
     def __init__(self, student_id, name, age, marks, course):
         self.student_id = student_id
@@ -20,9 +22,21 @@ class Student:
 class StudentManager:
     def __init__(self):
         self.students = []
+        self.load_from_file()
+
+    def student_exists(self,student_id):
+        for s in self.students:
+            if s.student_id == student_id:
+                return True
+        return False
+
 
     def add_student(self, student):
+        if self.student_exists(student.student_id):
+            print("Student Already Exists\n")
+            return
         self.students.append(student)
+        self.save_to_file()
         print("Student Added Successfully\n")
 
     def view_students(self):
@@ -37,6 +51,36 @@ class StudentManager:
                 f"Course: {student.course}, "
                 f"Grade: {student.calculate_grade()}"
             )
+
+    def save_to_file(self):
+        data=[]
+        for s in self.students:
+            data.append({
+            "id": s.studentid,
+            "name": s.name,
+            "age": s.age,
+            "marks": s.marks,
+            "course": s.course
+        })
+        
+        with open(DATA_FILE,'w') as file:
+            json.dump(data, file, indent=4)
+    
+    def load_from_file(self):
+        try:
+            with open(DATA_FILE,'r') as file:
+                data=json.load(file)
+                for item in data:
+                    student = Student(
+                    item["id"],
+                    item["name"],
+                    item["age"],
+                    item["marks"],
+                    item["course"]
+                )
+                self.students.append(student)
+        except FileNotFoundError:
+             pass
 
 manager = StudentManager()
 def add_studentui():
