@@ -18,24 +18,41 @@ class Student:
             return "C"
         else:
             return "D"
+    
+    def to_dict(self):
+       return {
+        "id": self.student_id,
+        "name": self.name,
+        "age": self.age,
+        "marks": self.marks,
+        "course": self.course
+     }
+
+    @staticmethod
+    def from_dict(data):
+      return Student(
+        data["id"],
+        data["name"],
+        data["age"],
+        data["marks"],
+        data["course"]
+     )
+
 
 class StudentManager:
     def __init__(self):
-        self.students = []
+        self.students = {}
         self.load_from_file()
 
     def student_exists(self,student_id):
-        for s in self.students:
-            if s.student_id == student_id:
-                return True
-        return False
+        return student_id in self.students
 
 
     def add_student(self, student):
         if self.student_exists(student.student_id):
             print("Student Already Exists\n")
             return
-        self.students.append(student)
+        self.students[student.student_id]=student
         self.save_to_file()
         print("Student Added Successfully\n")
 
@@ -44,43 +61,29 @@ class StudentManager:
             print("No student available\n")
             return
 
-        for student in self.students:
-            print(
-                f"ID: {student.student_id}, "
-                f"Name: {student.name}, "
-                f"Course: {student.course}, "
-                f"Grade: {student.calculate_grade()}"
+        for student in self.students.values():
+            print(f"ID: {student.student_id}, "
+                  f"Name: {student.name}, "
+                  f"Course: {student.course}, "
+                  f"Grade: {student.calculate_grade()}"
             )
 
     def save_to_file(self):
-        data=[]
-        for s in self.students:
-            data.append({
-            "id": s.studentid,
-            "name": s.name,
-            "age": s.age,
-            "marks": s.marks,
-            "course": s.course
-        })
-        
-        with open(DATA_FILE,'w') as file:
+       data = [s.to_dict() for s in self.students.values()]
+       with open(DATA_FILE, "w") as file:
             json.dump(data, file, indent=4)
+
     
     def load_from_file(self):
-        try:
-            with open(DATA_FILE,'r') as file:
-                data=json.load(file)
-                for item in data:
-                    student = Student(
-                    item["id"],
-                    item["name"],
-                    item["age"],
-                    item["marks"],
-                    item["course"]
-                )
-                self.students.append(student)
-        except FileNotFoundError:
-             pass
+      try:
+        with open(DATA_FILE, "r") as file:
+            data = json.load(file)
+            for item in data:
+                student=Student.from_dict(item)
+                self.students[student.student_id]=student
+      except FileNotFoundError:
+        pass
+
 
 manager = StudentManager()
 def add_studentui():
@@ -94,7 +97,7 @@ def add_studentui():
     manager.add_student(student)
 
 def show_menu():
-    print("/n------Student Management System------")
+    print("\n------Student Management System------")
     print("1. Add Student")
     print("2. View Student")
     print("3. Exit")
@@ -109,5 +112,6 @@ while True:
         manager.view_students()
     elif choice=="3":
         print("Goodbye")
+        break
     else:
         print("Enter a valid choice")
